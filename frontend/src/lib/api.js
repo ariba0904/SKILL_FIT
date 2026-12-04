@@ -1,4 +1,8 @@
-const BASE = import.meta.env.VITE_API_URL || '/api'
+// Local development uses Vite's /api proxy. Production builds default to the
+// deployed backend; set VITE_API_URL to override (e.g. same-origin "/api").
+const PRODUCTION_API_URL = 'https://skill-fit-backend.onrender.com/api'
+const BASE =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? PRODUCTION_API_URL : '/api')
 const TOKEN_KEY = 'skillfit_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)

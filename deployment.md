@@ -31,17 +31,22 @@ Set these backend environment variables in the provider dashboard:
 | `DATABASE_URL` | Production MySQL/TiDB URL targeting an app database such as `skillfit` |
 | `JWT_SECRET` | A new, private, high-entropy secret |
 | `JWT_EXPIRES_IN` | For example, `7d` |
-| `CLIENT_ORIGIN` | The deployed Vercel origin, e.g. `https://skillfit-web.vercel.app` |
+| `CLIENT_ORIGIN` | `https://skill-fit-i29y.onrender.com` (comma-separated list; add `http://localhost:5173` for local dev) |
 
-For a custom frontend domain, include it in `CLIENT_ORIGIN`; multiple allowed
-origins are comma-separated. URL-encode special characters in the database
-password. Keep database credentials and `JWT_SECRET` out of source control.
-Do not use the protected `sys` database.
+The backend already defaults to allowing `http://localhost:5173` and
+`https://skill-fit-i29y.onrender.com` when `CLIENT_ORIGIN` is unset. For a custom
+frontend domain, include it in `CLIENT_ORIGIN`; multiple allowed origins are
+comma-separated. URL-encode special characters in the database password. Keep
+database credentials and `JWT_SECRET` out of source control. Do not use the
+protected `sys` database.
+
+The CORS policy only allows listed browser origins with credentials, and
+requests without an `Origin` header (health checks, curl) are allowed.
 
 Once deployed, verify:
 
 ```text
-https://YOUR-BACKEND-HOST/api/health
+https://skill-fit-backend.onrender.com/api/health
 ```
 
 The response should report `"status":"ok"` and `"database":"connected"`.
@@ -55,15 +60,20 @@ The response should report `"status":"ok"` and `"database":"connected"`.
 4. Add this frontend environment variable before building:
 
    ```text
-   VITE_API_URL=https://YOUR-BACKEND-HOST/api
+   VITE_API_URL=https://skill-fit-backend.onrender.com/api
    ```
 
    Do not add a trailing slash. The frontend appends paths such as `/auth/login`
    to this base URL.
-5. Deploy, then update the backend's `CLIENT_ORIGIN` to the exact Vercel
-   production origin (and redeploy/restart the backend if required).
+5. Deploy, then update the backend's `CLIENT_ORIGIN` to the exact frontend
+   production origin, e.g. `https://skill-fit-i29y.onrender.com` (and
+   redeploy/restart the backend if required).
 6. Test the home page, sign-in, and API-backed dashboard. After changing
-   `VITE_API_URL`, trigger a new Vercel build; Vite embeds it at build time.
+   `VITE_API_URL`, trigger a new build; Vite embeds it at build time.
+
+Production builds fall back to `https://skill-fit-backend.onrender.com/api`
+when `VITE_API_URL` is not set, so a static Render/Vercel deployment connects
+to the deployed API out of the box.
 
 Use a separate production database from the demo database. Do not run
 `npm run seed` or `npm run seed:reset` in production: the seed deliberately
@@ -172,8 +182,9 @@ check both `https://your-domain.example/api/health` and the browser UI.
 ## Frontend/backend connection reference
 
 - Local development: Vite's `/api` proxy targets `http://localhost:5000`.
-- Vercel frontend + separate API: set `VITE_API_URL` to the backend origin plus
-  `/api`, and allow the Vercel origin in backend `CLIENT_ORIGIN`.
+- Vercel/Render frontend + separate API: production builds default to
+  `https://skill-fit-backend.onrender.com/api`; allow the frontend origin
+  (`https://skill-fit-i29y.onrender.com`) in backend `CLIENT_ORIGIN`.
 - Single server: leave `VITE_API_URL` unset, serve the SPA and reverse-proxy
   `/api/` to Express on the same origin.
 
